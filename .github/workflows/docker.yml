@@ -1,5 +1,6 @@
 # 任意のレジストリに Docker image を公開orビルドする。
-# プルリクの作成・更新時に動作する。
+# プルリクの作成・更新時はビルドのみ、main / master への push 時はビルド・push・release を行う。
+# コミットメッセージに [skip ci] を含めると push の実行は起動しない（PAT や App トークンによる bot commit など）。
 
 name: Docker
 
@@ -21,14 +22,18 @@ on:
       - opened
       - synchronize
       - reopened
-      - closed
+  push:
+    branches:
+      - main
+      - master
   merge_group:
 
 concurrency:
   # pull_request と pull_request_target が同一グループになると互いをキャンセルしてしまうため
   # event_name を含めることで両イベントのキャンセルを独立させる
-  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
+  # push は commit ごとに別グループにしてキャンセルしないため、すべての merge が release される
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name != 'push' }}
 
 permissions:
   contents: write
@@ -40,8 +45,8 @@ jobs:
   post-approval-request:
     name: Post approval request
     runs-on: ubuntu-latest
-    # フォーク PR のときのみ承認リクエストを投稿する（closed は不要）
-    if: github.event_name == 'pull_request_target' && github.event.pull_request.head.repo.full_name != github.repository && github.event.action != 'closed'
+    # フォーク PR のときのみ承認リクエストを投稿する
+    if: github.event_name == 'pull_request_target' && github.event.pull_request.head.repo.full_name != github.repository
     continue-on-error: true
     permissions:
       issues: write
@@ -74,8 +79,8 @@ jobs:
     needs: post-approval-request
     # post-approval-request の結果に関わらず常に実行する
     if: always()
-    # フォーク PR かつ closed でない場合のみ Environment で手動承認が必要
-    environment: ${{ github.event_name == 'pull_request_target' && github.event.pull_request.head.repo.full_name != github.repository && github.event.action != 'closed' && 'fork-pr-build' || '' }}
+    # フォーク PR の場合のみ Environment で手動承認が必要
+    environment: ${{ github.event_name == 'pull_request_target' && github.event.pull_request.head.repo.full_name != github.repository && 'fork-pr-build' || '' }}
     permissions: {}
     steps:
       - name: Approval granted
@@ -84,7 +89,7 @@ jobs:
   docker-ci-crawler:
     name: Docker CI (crawler)
     needs: approval-gate
-    if: always() && needs.approval-gate.result == 'success' && (github.event.action != 'closed' || github.event.pull_request.merged == true)
+    if: always() && needs.approval-gate.result == 'success'
     uses: book000/templates/.github/workflows/reusable-docker.yml@master
     with:
       targets: >-
@@ -92,6 +97,8 @@ jobs:
           { imageName: "tomacheese/twitter-bookmark-hub-crawler", context: ".", file: "crawler/Dockerfile", packageName: "twitter-bookmark-hub-crawler" }
         ]
       # registry: registry.hub.docker.com # default: ghcr.io
+      # push のときのみ build・push・release する（プルリクでは build のみ）
+      is-merged: ${{ github.event_name == 'push' }}
       allow-unsafe-pr-checkout: ${{ github.event_name == 'pull_request_target' && github.event.pull_request.head.repo.full_name != github.repository }}
     secrets:
       DOCKER_USERNAME: ${{ github.actor }}
@@ -108,6 +115,8 @@ jobs:
           { imageName: "tomacheese/twitter-bookmark-hub-viewer", context: ".", file: "viewer/Dockerfile", packageName: "twitter-bookmark-hub-backend" }
         ]
       # registry: registry.hub.docker.com # default: ghcr.io
+      # push のときのみ build・push・release する（プルリクでは build のみ）
+      is-merged: ${{ github.event_name == 'push' }}
       allow-unsafe-pr-checkout: ${{ github.event_name == 'pull_request_target' && github.event.pull_request.head.repo.full_name != github.repository }}
     secrets:
       DOCKER_USERNAME: ${{ github.actor }}
@@ -124,6 +133,8 @@ jobs:
           { imageName: "tomacheese/twitter-bookmark-hub-analyzer", context: ".", file: "analyzer/Dockerfile", packageName: "twitter-bookmark-hub-analyzer" }
         ]
       # registry: registry.hub.docker.com # default: ghcr.io
+      # push のときのみ build・push・release する（プルリクでは build のみ）
+      is-merged: ${{ github.event_name == 'push' }}
       allow-unsafe-pr-checkout: ${{ github.event_name == 'pull_request_target' && github.event.pull_request.head.repo.full_name != github.repository }}
     secrets:
       DOCKER_USERNAME: ${{ github.actor }}
