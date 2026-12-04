@@ -86,50 +86,17 @@ jobs:
       - name: Approval granted
         run: echo "Approval gate passed"
 
-  docker-ci-crawler:
-    name: Docker CI (crawler)
+  docker-ci:
+    name: Docker CI
     needs: approval-gate
     if: always() && needs.approval-gate.result == 'success'
     uses: book000/templates/.github/workflows/reusable-docker.yml@master
     with:
+      # 呼び出しごとにバージョンが採番されるため、イメージを分けず 1 回の呼び出しで渡す
       targets: >-
         [
-          { imageName: "tomacheese/twitter-bookmark-hub-crawler", context: ".", file: "crawler/Dockerfile", packageName: "twitter-bookmark-hub-crawler" }
-        ]
-      # registry: registry.hub.docker.com # default: ghcr.io
-      # push のときのみ build・push・release する（プルリクでは build のみ）
-      is-merged: ${{ github.event_name == 'push' }}
-      allow-unsafe-pr-checkout: ${{ github.event_name == 'pull_request_target' && github.event.pull_request.head.repo.full_name != github.repository }}
-    secrets:
-      DOCKER_USERNAME: ${{ github.actor }}
-      DOCKER_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
-
-  docker-ci-viewer:
-    name: Docker CI (viewer)
-    needs: docker-ci-crawler
-    if: always() && needs.docker-ci-crawler.result == 'success'
-    uses: book000/templates/.github/workflows/reusable-docker.yml@master
-    with:
-      targets: >-
-        [
-          { imageName: "tomacheese/twitter-bookmark-hub-viewer", context: ".", file: "viewer/Dockerfile", packageName: "twitter-bookmark-hub-backend" }
-        ]
-      # registry: registry.hub.docker.com # default: ghcr.io
-      # push のときのみ build・push・release する（プルリクでは build のみ）
-      is-merged: ${{ github.event_name == 'push' }}
-      allow-unsafe-pr-checkout: ${{ github.event_name == 'pull_request_target' && github.event.pull_request.head.repo.full_name != github.repository }}
-    secrets:
-      DOCKER_USERNAME: ${{ github.actor }}
-      DOCKER_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
-
-  docker-ci-analyzer:
-    name: Docker CI (analyzer)
-    needs: docker-ci-viewer
-    if: always() && needs.docker-ci-viewer.result == 'success'
-    uses: book000/templates/.github/workflows/reusable-docker.yml@master
-    with:
-      targets: >-
-        [
+          { imageName: "tomacheese/twitter-bookmark-hub-crawler", context: ".", file: "crawler/Dockerfile", packageName: "twitter-bookmark-hub-crawler" },
+          { imageName: "tomacheese/twitter-bookmark-hub-viewer", context: ".", file: "viewer/Dockerfile", packageName: "twitter-bookmark-hub-backend" },
           { imageName: "tomacheese/twitter-bookmark-hub-analyzer", context: ".", file: "analyzer/Dockerfile", packageName: "twitter-bookmark-hub-analyzer" }
         ]
       # registry: registry.hub.docker.com # default: ghcr.io
