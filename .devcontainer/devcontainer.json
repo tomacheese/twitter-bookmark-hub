@@ -10,7 +10,7 @@
     "3000": { "label": "Viewer" },
     "3001": { "label": "Crawler API" }
   },
-  "postCreateCommand": "sudo npm install -g pnpm@12.25.1 && (cd crawler && pnpm install) && (cd viewer/backend && pnpm install) && (cd viewer/frontend && pnpm install)",
+  "postCreateCommand": "sudo npm install -g pnpm@12.26.0 && (cd crawler && pnpm install) && (cd viewer/backend && pnpm install) && (cd viewer/frontend && pnpm install)",
   "waitFor": "postStartCommand",
   "mounts": [
     "source=${localWorkspaceFolderBasename}-crawler-node_modules,target=${containerWorkspaceFolder}/crawler/node_modules,type=volume",
