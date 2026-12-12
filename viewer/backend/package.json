@@ -28,7 +28,7 @@
     "hono": "5.0.0"
   },
   "devDependencies": {
-    "@book000/eslint-config": "1.16.125",
+    "@book000/eslint-config": "1.18.14",
     "@types/better-sqlite3": "9.6.0",
     "@types/node": "26.6.11",
     "@types/ws": "8.18.2",

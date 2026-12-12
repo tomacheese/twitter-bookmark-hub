@@ -19,7 +19,7 @@
     "vue": "3.5.47"
   },
   "devDependencies": {
-    "@book000/eslint-config": "1.16.125",
+    "@book000/eslint-config": "1.18.14",
     "@types/node": "26.6.11",
     "@typescript-eslint/parser": "8.75.0",
     "@vitejs/plugin-vue": "6.1.1",
