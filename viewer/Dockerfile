@@ -1,4 +1,4 @@
-FROM ghcr.io/pnpm/pnpm:12.24.0-alpine AS pnpm
+FROM ghcr.io/pnpm/pnpm:12.28.0-alpine AS pnpm
 
 # ---- Stage 1: フロントエンドのビルド ----
 FROM node:26-alpine AS frontend-builder
@@ -83,8 +83,10 @@ RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store \
 COPY viewer/backend/ ./viewer/backend/
 COPY --from=frontend-builder /app/viewer/frontend/dist ./viewer/backend/public
 
-# devDependencies を除いた本番環境用スタンドアローンパッケージを作成する
-RUN pnpm --filter twitter-bookmark-hub-backend deploy /deploy
+# tsc でビルドし、devDependencies を除いた本番環境用スタンドアローンパッケージを作成する
+RUN pnpm --filter @twitter-bookmark-hub/shared build && \
+    pnpm --filter twitter-bookmark-hub-backend build && \
+    pnpm --filter twitter-bookmark-hub-backend deploy --prod /deploy
 
 # ---- Stage 3: ランタイム ----
 FROM node:26-alpine AS runner
@@ -106,6 +108,6 @@ ENV DATA_DIR=/data \
 COPY --from=backend-builder /deploy .
 
 # 最終イメージで workspace 依存が解決できることをビルド時に検証
-RUN node_modules/.bin/tsx -e "import('@twitter-bookmark-hub/shared').then(() => console.log('shared import ok'))"
+RUN node -e "import('@twitter-bookmark-hub/shared').then(() => console.log('shared import ok'))"
 
-CMD ["node_modules/.bin/tsx", "src/main.ts"]
+CMD ["node", "dist/main.js"]

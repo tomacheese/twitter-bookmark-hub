@@ -2,10 +2,15 @@
   "name": "twitter-bookmark-hub-crawler",
   "version": "0.0.1",
   "private": true,
+  "files": [
+    "dist"
+  ],
   "packageManager": "pnpm@12.28.0",
   "scripts": {
-    "start": "tsx src/main.ts",
-    "test": "DATA_DIR=$(mktemp -d) tsx --test src/**/*.test.ts",
+    "build": "tsc -p tsconfig.build.json",
+    "dev": "tsx watch --conditions=development ./src/main.ts",
+    "start": "node dist/main.js",
+    "test": "DATA_DIR=$(mktemp -d) tsx --conditions=development --test src/**/*.test.ts",
     "lint": "run-p lint:prettier lint:eslint lint:tsc",
     "lint:eslint": "eslint . -c eslint.config.mjs",
     "lint:prettier": "prettier --check src",
@@ -23,7 +28,6 @@
     "cycletls": "2.0.5",
     "hono": "5.0.0",
     "node-cron": "4.6.0",
-    "tsx": "4.23.15",
     "twitter-openapi-typescript": "0.1.12"
   },
   "devDependencies": {
@@ -36,6 +40,7 @@
     "eslint": "10.16.0",
     "npm-run-all2": "9.1.0",
     "prettier": "3.10.2",
+    "tsx": "4.23.15",
     "typescript": "6.0.3"
   }
 }

@@ -33,6 +33,7 @@ crawler/
     shared/
       config.ts         # 設定ファイルロード (DATA_DIR, loadConfig)
       retry.ts          # リトライロジック (withRetry, rate limit 対応)
+      dockerfile-pnpm.test.ts # 各 Dockerfile の pnpm タグがルート package.json の packageManager と一致するか検証
       types.ts          # crawler 内部型定義 (AccountConfig, BookmarkEntry 等)
     main.ts             # エントリポイント (DB 初期化・サーバー起動・スケジューラ)
     scheduler.ts        # cron スケジューラ (node-cron)
@@ -136,7 +137,7 @@ pnpm lint       # ESLint + Prettier チェック + TypeScript 型チェック
 pnpm fix        # 自動修正 (ESLint --fix + Prettier --write)
 ```
 
-テストは `crawler` と `viewer/backend` で実行する（それぞれのディレクトリで `pnpm test`）。`crawler` のテストスクリプトは `DATA_DIR` を一時ディレクトリに設定して `tsx --test` を実行する（`DATA_DIR=$(mktemp -d) tsx --test ...`）。
+テストは `crawler` と `viewer/backend` で実行する（それぞれのディレクトリで `pnpm test`）。`crawler` のテストスクリプトは `DATA_DIR` を一時ディレクトリに設定して `tsx --conditions=development --test` を実行する（`DATA_DIR=$(mktemp -d) tsx --conditions=development --test ...`）。`--conditions=development` により `shared` はビルドなしでソース (`shared/src/index.ts`) に解決される。
 
 CI は [CI](#ci) を参照。**PR 前に必ず全パッケージで lint をパスさせること。**
 
@@ -150,13 +151,21 @@ docker compose up -d
 #   .env に ANALYZER_URL=http://analyzer:3002 を設定してから:
 docker compose --profile analyzer up -d
 
-# 個別起動（開発時）
-cd crawler && pnpm start          # ポート 3001
-cd viewer/backend && pnpm start   # ポート 3000 (Docker Compose では外部公開)
+# 個別起動（開発時: tsx watch。shared はソースに解決されるためビルド不要）
+cd crawler && pnpm dev            # ポート 3001
+cd viewer/backend && pnpm dev     # ポート 3000 (Docker Compose では外部公開)
 cd viewer/frontend && pnpm dev    # Vite 開発サーバー (API は localhost:3000 にプロキシ)
-cd viewer/frontend && pnpm build  # プロダクションビルド (dist/ に出力)
-cd analyzer && pnpm start         # ポート 3002 (任意機能)
+cd analyzer && pnpm dev           # ポート 3002 (任意機能)
+
+# 個別起動（本番相当: tsc でビルドした dist を node で実行）
+pnpm --filter @twitter-bookmark-hub/shared build   # shared を先にビルドする (shared/dist)
+cd crawler && pnpm build && pnpm start             # ポート 3001
+cd viewer/backend && pnpm build && pnpm start      # ポート 3000
+cd analyzer && pnpm build && pnpm start            # ポート 3002 (任意機能)
+cd viewer/frontend && pnpm build                   # プロダクションビルド (dist/ に出力)
 ```
+
+crawler・viewer/backend・analyzer の `pnpm start` は `node dist/main.js` で、事前に `pnpm build` が必要（`prestart` はない）。本番の `node` は `shared` の `default` 条件（`shared/dist`）に解決されるため、`pnpm start` の前に `shared` のビルドも必要になる。lint・tsc は `types` 条件、テストと `pnpm dev` は `development` 条件でそれぞれ `shared/src` に解決されるため、いずれもビルド不要。
 
 ### テスト環境の構築
 
@@ -196,7 +205,7 @@ DATA_DIR=$(pwd)/../../data \
   VIEWER_PORT=3000 \
   CRAWLER_URL=http://localhost:3001 \
   LOG_DIR=$(pwd)/../../logs \
-  ./node_modules/.bin/tsx src/main.ts
+  ./node_modules/.bin/tsx --conditions=development src/main.ts
 # http://localhost:3000 でアクセス
 ```
 
@@ -211,7 +220,7 @@ DATA_DIR=$(pwd)/data \
   CRAWL_SCHEDULE="0 0 31 2 *" \
   CRAWLER_PORT=3001 \
   LOG_DIR=$(pwd)/logs \
-  ./crawler/node_modules/.bin/tsx crawler/src/main.ts
+  ./crawler/node_modules/.bin/tsx --conditions=development crawler/src/main.ts
 ```
 
 `CRAWL_SCHEDULE="0 0 31 2 *"` で cron クロールを無効化する（`CRAWL_ON_STARTUP=false` だけでは起動時クロールしか止まらない）。
@@ -467,18 +476,18 @@ Docker Compose は `.env` を crawler コンテナの env file として読み�
 
 ### crawler — 2 ステージビルド
 
-1. **builder**: better-sqlite3 のネイティブモジュールをコンパイル。`pnpm deploy` でスタンドアロンパッケージを生成
-2. **runner**: tzdata・ライブラリのみインストール。`tsx src/main.ts` で起動
+1. **builder**: better-sqlite3 のネイティブモジュールをコンパイル。`shared` と crawler を tsc でビルドし、`pnpm deploy --prod /deploy` でスタンドアロンパッケージを生成（`package.json` の `files` により出力は `dist` のみ）
+2. **runner**: tzdata・ライブラリのみインストールし、`/deploy` をコピーする。ビルド時に `node -e "import('@twitter-bookmark-hub/shared')..."` で shared の解決を検証し、`node dist/main.js` で起動する。tsx・typescript・devDependencies・TS ソース・pnpm は含まない
 
 ### viewer — 3 ステージビルド
 
 1. **frontend-builder**: Vite でフロントエンドをビルドし `dist/` を出力
-2. **backend-builder**: バックエンドの依存をインストールし、`dist/` を `public/` にコピー
-3. **runner**: バックエンドを起動。`public/` の静的ファイルも配信し、SPA フォールバックで `index.html` を返す
+2. **backend-builder**: `shared` とバックエンドを tsc でビルドし、`pnpm deploy --prod /deploy` でスタンドアロンパッケージを生成（出力は `dist` と `public`）。frontend の `dist/` を `public/` にコピー
+3. **runner**: `/deploy` をコピーし、ビルド時に shared の解決を検証して `node dist/main.js` で起動する。`public/` の静的ファイルも配信し、SPA フォールバックで `index.html` を返す。tsx・typescript・devDependencies・TS ソース・pnpm は含まない
 
 ### analyzer（任意）
 
-`analyzer/Dockerfile` でビルドする。kuromoji の辞書を同梱し、`tsx src/main.ts` で起動する。Docker Compose では `analyzer` プロファイル指定時のみ起動する（`docker compose --profile analyzer up -d`）。
+`analyzer/Dockerfile` でビルドする。kuromoji の辞書を同梱する。builder で `shared` と analyzer を tsc でビルドして `pnpm deploy --prod /deploy` で生成し、runner は `/deploy` をコピーして `node dist/main.js` で起動する（tsx・typescript・devDependencies・TS ソース・pnpm は含まない）。Docker Compose では `analyzer` プロファイル指定時のみ起動する（`docker compose --profile analyzer up -d`）。
 
 各コンテナともタイムゾーンは `Asia/Tokyo` に設定されている。
 
@@ -488,6 +497,8 @@ Docker Compose は `.env` を crawler コンテナの env file として読み�
 - **`skipLibCheck` を `true` にすることは禁止**。
 - フォーマットは Prettier（セミコロンなし・シングルクォート・`printWidth: 80`・末尾カンマ ES5）、Lint は `@book000/eslint-config` に従う。
 - SQL はパラメータ化クエリを使い、ソートキー・順序などユーザー入力に基づく識別子はホワイトリストで検証する (`viewer/backend/src/infra/database.ts` 参照)。
+- import 文に `.js` 拡張子を付けず、`@/` エイリアスや tsconfig-paths を使わない（出力は CommonJS のため）。
+- 3 つの Dockerfile の pnpm イメージタグは、ルート `package.json` の `packageManager` のバージョンと一致させる（`crawler/src/shared/dockerfile-pnpm.test.ts` が検証する）。
 - 環境変数・API・DB スキーマ・サービス構成を変更したら `README.md` と本ファイルも更新する。
 
 ## セキュリティ / 機密情報
