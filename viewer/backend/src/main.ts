@@ -18,3 +18,17 @@ const app = createServer(db)
 serve({ fetch: app.fetch, port: PORT }, () => {
   logger.info(`Server listening on port ${PORT}`)
 })
+
+// PID 1 の node は SIGTERM のハンドラが無いと終了しないため、DB を閉じて終了する
+const shutdown = () => {
+  logger.info('Shutting down...')
+  try {
+    db.close()
+  } finally {
+    // eslint-disable-next-line unicorn/no-process-exit
+    process.exit(0)
+  }
+}
+
+process.on('SIGTERM', shutdown)
+process.on('SIGINT', shutdown)

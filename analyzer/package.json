@@ -2,9 +2,14 @@
   "name": "twitter-bookmark-hub-analyzer",
   "version": "0.0.1",
   "private": true,
+  "files": [
+    "dist"
+  ],
   "packageManager": "pnpm@12.28.0",
   "scripts": {
-    "start": "tsx src/main.ts",
+    "build": "tsc",
+    "dev": "tsx watch --conditions=development ./src/main.ts",
+    "start": "node dist/main.js",
     "lint": "run-p lint:prettier lint:eslint lint:tsc",
     "lint:eslint": "eslint . -c eslint.config.mjs",
     "lint:prettier": "prettier --check src",
@@ -20,8 +25,7 @@
     "@twitter-bookmark-hub/shared": "workspace:*",
     "better-sqlite3": "13.2.0",
     "hono": "5.0.0",
-    "stopword": "3.1.5",
-    "tsx": "4.23.15"
+    "stopword": "3.1.5"
   },
   "devDependencies": {
     "@book000/eslint-config": "1.16.125",
@@ -30,6 +34,7 @@
     "eslint": "10.16.0",
     "npm-run-all2": "9.1.0",
     "prettier": "3.10.2",
+    "tsx": "4.23.15",
     "typescript": "6.0.3"
   }
 }
