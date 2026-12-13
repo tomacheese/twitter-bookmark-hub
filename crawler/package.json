@@ -33,7 +33,7 @@
   "devDependencies": {
     "@book000/eslint-config": "1.16.125",
     "@types/better-sqlite3": "9.6.0",
-    "@types/node": "26.6.11",
+    "@types/node": "26.6.12",
     "@types/node-cron": "4.6.0",
     "@types/tough-cookie": "4.0.5",
     "@types/ws": "8.18.2",
