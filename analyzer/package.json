@@ -24,7 +24,7 @@
     "@patdx/kuromoji": "1.0.4",
     "@twitter-bookmark-hub/shared": "workspace:*",
     "better-sqlite3": "13.2.0",
-    "hono": "5.0.1",
+    "hono": "5.0.3",
     "stopword": "3.1.5"
   },
   "devDependencies": {
