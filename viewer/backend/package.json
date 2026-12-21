@@ -22,7 +22,7 @@
   },
   "dependencies": {
     "@book000/node-utils": "1.27.25",
-    "@hono/node-server": "2.1.11",
+    "@hono/node-server": "2.1.13",
     "@twitter-bookmark-hub/shared": "workspace:*",
     "better-sqlite3": "13.2.0",
     "hono": "5.0.3"
