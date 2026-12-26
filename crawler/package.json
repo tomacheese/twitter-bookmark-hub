@@ -28,7 +28,7 @@
     "cycletls": "2.0.5",
     "hono": "5.0.5",
     "node-cron": "4.6.0",
-    "twitter-openapi-typescript": "0.1.13"
+    "twitter-openapi-typescript": "0.1.14"
   },
   "devDependencies": {
     "@book000/eslint-config": "1.16.125",
