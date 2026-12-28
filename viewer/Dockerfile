@@ -1,4 +1,4 @@
-FROM ghcr.io/pnpm/pnpm:12.28.0-alpine AS pnpm
+FROM ghcr.io/pnpm/pnpm:12.31.0-alpine AS pnpm
 
 # ---- Stage 1: フロントエンドのビルド ----
 FROM node:26-alpine AS frontend-builder
