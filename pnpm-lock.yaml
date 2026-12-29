@@ -189,8 +189,8 @@ importers:
   analyzer:
     dependencies:
       '@book000/node-utils':
-        specifier: 1.27.33
-        version: 1.27.33(rollup@4.71.1)
+        specifier: 1.27.34
+        version: 1.27.34(rollup@4.71.1)
       '@hono/node-server':
         specifier: 2.2.0
         version: 2.2.0(hono@5.0.5)
@@ -238,8 +238,8 @@ importers:
   crawler:
     dependencies:
       '@book000/node-utils':
-        specifier: 1.27.33
-        version: 1.27.33(rollup@4.71.1)
+        specifier: 1.27.34
+        version: 1.27.34(rollup@4.71.1)
       '@hono/node-server':
         specifier: 2.2.0
         version: 2.2.0(hono@5.0.5)
@@ -314,8 +314,8 @@ importers:
   viewer/backend:
     dependencies:
       '@book000/node-utils':
-        specifier: 1.27.33
-        version: 1.27.33(rollup@4.71.1)
+        specifier: 1.27.34
+        version: 1.27.34(rollup@4.71.1)
       '@hono/node-server':
         specifier: 2.2.0
         version: 2.2.0(hono@5.0.5)
@@ -926,8 +926,8 @@ packages:
     peerDependencies:
       eslint: 10.14.0
 
-  '@book000/node-utils@1.27.33':
-    resolution: {integrity: sha512-RjtjWApPQQ5gcZ3zkbe3Bowpz0h0kDzZHsvTk6z3kO6YwHR9RnjpscCoqKz99xBIj96Ln8VGpnV3nok5e0K7ag==}
+  '@book000/node-utils@1.27.34':
+    resolution: {integrity: sha512-yIRjKOLeee4CO/esK/EnPrlBPZgJLxiSBou8kQKN3Vat7iSmVD5mI9fPpq2mUoqFhUKpfikppiVBLo7rUjZ8Jw==}
 
   '@cacheable/memory@2.2.2':
     resolution: {integrity: sha512-3hVfIqv0zB6W6TmFQS/O5qJY5G/PHpIFWn97VJso4m/GhjQra3X5Pwr7ST1e2QH5I0XBVCY55IK4ZvaP/HO1qw==}
@@ -4523,7 +4523,7 @@ snapshots:
       - ts-declaration-location
       - typescript
 
-  '@book000/node-utils@1.27.33(rollup@4.71.1)':
+  '@book000/node-utils@1.27.34(rollup@4.71.1)':
     dependencies:
       '@sentry/node': 11.29.0(rollup@4.71.1)
       cycle: 1.0.3
