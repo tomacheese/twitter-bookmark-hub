@@ -193,7 +193,7 @@ importers:
         version: 1.27.34(rollup@4.71.1)
       '@hono/node-server':
         specifier: 2.2.0
-        version: 2.2.0(hono@5.0.5)
+        version: 2.2.0(hono@5.0.6)
       '@patdx/kuromoji':
         specifier: 1.0.4
         version: 1.0.4
@@ -204,8 +204,8 @@ importers:
         specifier: 13.2.0
         version: 13.2.0
       hono:
-        specifier: 5.0.5
-        version: 5.0.5
+        specifier: 5.0.6
+        version: 5.0.6
       stopword:
         specifier: 3.1.5
         version: 3.1.5
@@ -242,7 +242,7 @@ importers:
         version: 1.27.34(rollup@4.71.1)
       '@hono/node-server':
         specifier: 2.2.0
-        version: 2.2.0(hono@5.0.5)
+        version: 2.2.0(hono@5.0.6)
       '@the-convocation/twitter-scraper':
         specifier: 0.22.3
         version: 0.22.3(cycletls@2.0.5)
@@ -256,8 +256,8 @@ importers:
         specifier: 2.0.5
         version: 2.0.5
       hono:
-        specifier: 5.0.5
-        version: 5.0.5
+        specifier: 5.0.6
+        version: 5.0.6
       node-cron:
         specifier: 4.6.2
         version: 4.6.2
@@ -318,7 +318,7 @@ importers:
         version: 1.27.34(rollup@4.71.1)
       '@hono/node-server':
         specifier: 2.2.0
-        version: 2.2.0(hono@5.0.5)
+        version: 2.2.0(hono@5.0.6)
       '@twitter-bookmark-hub/shared':
         specifier: workspace:*
         version: link:../../shared
@@ -326,8 +326,8 @@ importers:
         specifier: 13.2.0
         version: 13.2.0
       hono:
-        specifier: 5.0.5
-        version: 5.0.5
+        specifier: 5.0.6
+        version: 5.0.6
     devDependencies:
       '@book000/eslint-config':
         specifier: 1.16.125
@@ -2567,8 +2567,8 @@ packages:
   headers-polyfill@3.3.0:
     resolution: {integrity: sha512-5e57etwBpNcDc0b6KCVWEh/Ro063OxPvzVimUdM0/tsYM/T7Hfy3kknIGj78SFTOhNd8AZY41U8mOHoO4LzmIQ==}
 
-  hono@5.0.5:
-    resolution: {integrity: sha512-mvf36xYOsOlniL5LK7y1wyFKoF3YjoMDn82/IXNgTsYy9XXkpgr3/sfasrgo+ezNMwFjdS9uTOIjiHvtSztumw==}
+  hono@5.0.6:
+    resolution: {integrity: sha512-1mYlei4WmYX7vg/+hN1Ok4MLmC2U6quQBOG4xBfwVIuAzmfWMckdF8N7oNqRNZrsGLF7iuhMvvxt660gf/C5SQ==}
     engines: {node: '>=22.12.0'}
 
   hookified@1.15.1:
@@ -4671,9 +4671,9 @@ snapshots:
       '@eslint/core': 1.2.1
       levn: 0.4.1
 
-  '@hono/node-server@2.2.0(hono@5.0.5)':
+  '@hono/node-server@2.2.0(hono@5.0.6)':
     dependencies:
-      hono: 5.0.5
+      hono: 5.0.6
 
   '@humanfs/core@0.19.2':
     dependencies:
@@ -6128,7 +6128,7 @@ snapshots:
 
   headers-polyfill@3.3.0: {}
 
-  hono@5.0.5: {}
+  hono@5.0.6: {}
 
   hookified@1.15.1: {}
 
