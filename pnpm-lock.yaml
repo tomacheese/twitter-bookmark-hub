@@ -259,8 +259,8 @@ importers:
         specifier: 5.0.6
         version: 5.0.6
       node-cron:
-        specifier: 4.6.2
-        version: 4.6.2
+        specifier: 4.7.0
+        version: 4.7.0
       twitter-openapi-typescript:
         specifier: 0.1.15
         version: 0.1.15
@@ -3055,8 +3055,8 @@ packages:
     resolution: {integrity: sha512-VijLXbi3UACN69I0JVXJsX4tjACjNoQDgv2gTF6sx2wWEi8tkSg2eX8p5gSIFi8z2+DL3oHmY6OyKce38SDolg==}
     engines: {node: ^18 || ^20 || >= 21}
 
-  node-cron@4.6.2:
-    resolution: {integrity: sha512-PWXJcZTIhLWupuQshh7rquSVzgMzadr5TJ/wzFL1AjX9xwrD3GuxjULoISReh36ie++LCkQg7EtTJBAdpwoNrg==}
+  node-cron@4.7.0:
+    resolution: {integrity: sha512-5VidKgKMA0+88wqrMgR+wKddlLdiv8KyCyJf4oRjPpFvrPtXmqGHgRsKdE33FFyLpbB1U8Vl2kbii4I2aJs4Ew==}
     engines: {node: '>=20'}
 
   node-fetch@2.7.0:
@@ -5075,7 +5075,7 @@ snapshots:
 
   '@types/node-cron@4.6.0':
     dependencies:
-      node-cron: 4.6.2
+      node-cron: 4.7.0
 
   '@types/node@20.19.43':
     dependencies:
@@ -6636,7 +6636,7 @@ snapshots:
 
   node-addon-api@8.9.2: {}
 
-  node-cron@4.6.2: {}
+  node-cron@4.7.0: {}
 
   node-fetch@2.7.0:
     dependencies:
